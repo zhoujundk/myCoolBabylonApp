@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Babylon.js Example 02</title>
+  <style>
+    html,
+    body {
+      overflow: hidden;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    #renderCanvas {
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+  </style>
+  <script src="https://cdn.babylonjs.com/babylon.js"></script>
+</head>
+<body>
+  <canvas id="renderCanvas"></canvas>
+
+  <script>
+    // 获取 canvas 元素
+    const canvas = document.getElementById('renderCanvas')
+    // 初始化 Babylon.js 引擎
+    const engine = new BABYLON.Engine(canvas, true)
+
+    const createScene = function () {
+      const scene = new BABYLON.Scene(engine)
+      const camera = new BABYLON.ArcRotateCamera('camera', -Math.PI / 2, Math.PI / 2, 5, BABYLON.Vector3.Zero(), scene)
+      camera.attachControl(canvas, true)
+
+      // 创建平行光，且光线方向垂直朝下
+      const light = new BABYLON.DirectionalLight('DirectionalLight', new BABYLON.Vector3(0, -1, 0), scene)
+      // 创建球体
+      const sphere = BABYLON.MeshBuilder.CreateSphere('sphere', { segments: 8, diameter: 1 }, scene)
+      sphere.position.x = 2
+
+      const sphere2 = BABYLON.MeshBuilder.CreateSphere('sphere2', { segments: 32, diameter: 1 }, scene)
+      sphere2.position.x = -2
+
+      const sphere3 = BABYLON.MeshBuilder.CreateSphere('sphere3', { segments: 32, diameterX: 2 }, scene)
+
+      const sphere4 = BABYLON.MeshBuilder.CreateSphere('sphere4', { arc: 0.5, sideOrientation: BABYLON.Mesh.DOUBLESIDE }, scene)
+      sphere4.position.x = 3.5
+
+      return scene
+    }
+    // 创建场景
+    const scene = createScene();
+    // 注册一个渲染循环，以便在每一帧都渲染场景
+    engine.runRenderLoop(function () {
+      scene.render()
+    })
+    // 监听窗口大小变化，调整引擎的大小
+    window.addEventListener('resize', function () {
+      engine.resize()
+    })
+  </script>
+</body>
+</html>
