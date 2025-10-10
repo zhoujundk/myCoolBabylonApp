@@ -29,14 +29,29 @@
     // 获取 canvas 元素
     const canvas = document.getElementById('renderCanvas')
     // 初始化 Babylon.js 引擎
-    const engine = new BABYLON.Engine(canvas)
+    const engine = new BABYLON.Engine(canvas, true)
 
     const createScene = function () {
       // 创建一个场景
       const scene = new BABYLON.Scene(engine)
-      const box = BABYLON.MeshBuilder.CreateBox('box', {})
-      scene.createDefaultCameraOrLight(true, true, true)
-      scene.createDefaultEnvironment()
+      // 创建一个摄像机，放置在场景中
+      const camera = new BABYLON.FreeCamera('camera1', new BABYLON.Vector3(0, 5, -10), scene)
+      // 摄像机指向场景的原点
+      camera.setTarget(BABYLON.Vector3.Zero())
+      // 使摄像机响应鼠标和键盘事件
+      camera.attachControl(canvas, true)
+      // 创建一个简单的环境光源
+      const light = new BABYLON.HemisphericLight('light', new BABYLON.Vector3(0, 1, 0), scene)
+      // 设置光源的强度
+      light.intensity = 0.7
+      // 创建一个立方体
+      const box = BABYLON.MeshBuilder.CreateBox('box', { size: 1 }, scene)
+      // 将立方体移动到场景的（0，1，0）位置
+      box.position.y = 1
+      // 创建一个材质，应用到球体上
+      const material = new BABYLON.StandardMaterial('material', scene)
+      material.diffuseColor = new BABYLON.Color3(0, 1, 0)
+      box.material = material
 
       return scene
     }
