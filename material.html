@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Babylon.js Example 02</title>
+  <style>
+    html,
+    body {
+      overflow: hidden;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    #renderCanvas {
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+  </style>
+  <script src="https://cdn.babylonjs.com/babylon.js"></script>
+</head>
+<body>
+  <canvas id="renderCanvas"></canvas>
+  <script>
+    const canvas = document.getElementById('renderCanvas')
+    // 循环渲染场景方法
+    const startRenderLoop = (engine) => {
+      engine.runRenderLoop(() => {
+        if (sceneToRender && sceneToRender.activeCamera) {
+          sceneToRender.render()
+        }
+      })
+    }
+    let sceneToRender = null
+    // 创建引擎方法
+    const createDefaultEngine = () => {
+      return new BABYLON.Engine(canvas, true, {
+        preserveDrawingBuffer: true, // 保留绘制缓冲区
+        stencil: true,  // 启用模板缓冲区
+        disableWebGL2Support: false // 不禁用 WebGL2 支持
+      })
+    }
+    // 创建场景方法
+    const createScene = () => {
+      const scene = new BABYLON.Scene(window.engine)
+      // 创建一个材质，自发光红色
+      const redMat = new BABYLON.StandardMaterial('redMat', scene)
+      redMat.diffuseColor = new BABYLON.Color3(1, 0, 0)
+      // 禁用光源
+      // redMat.disableLighting = true
+      
+      const sphere0 = BABYLON.MeshBuilder.CreateSphere('sphere0', {}, scene)
+      sphere0.position.x = -1.5
+
+      const sphere1 = BABYLON.MeshBuilder.CreateSphere('sphere1', {}, scene)
+      sphere1.material = redMat
+
+      // 创建默认摄像机和光
+      scene.createDefaultCameraOrLight(true)
+      // 鼠标键盘可控制
+      scene.activeCamera.attachControl(canvas, true)
+      
+      return scene
+    }
+    // 初始化
+    window.initFunction = async () => {
+      var asyncEngineCreation = async () => {
+        try {
+          return createDefaultEngine()
+        } catch(e) {
+          console.log('the available createEngine function failed. Creating the default engine instead')
+          return createDefaultEngine()
+        }
+      }
+
+      window.engine = await asyncEngineCreation()
+      if (!window.engine) throw 'engine should not be null.'
+      startRenderLoop(window.engine)
+      window.scene = createScene()
+    }
+
+    initFunction().then(() => {
+      sceneToRender = window.scene
+    })
+    // Resize
+    window.addEventListener('resize', () => {
+      window.engine.resize()
+    })
+  </script>
+</body>
+</html>
